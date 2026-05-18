@@ -6,5 +6,6 @@ import lombok.Data;
 public class OrderRequest {
 
     private Long productId;   // which product user wants
-    private int quantity;     // how many
+    private int quantity;
+
 }

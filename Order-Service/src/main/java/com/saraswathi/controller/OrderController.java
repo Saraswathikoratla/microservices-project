@@ -22,7 +22,7 @@ public class OrderController {
     }
         @GetMapping("/all")
         public String getOrders (
-                @RequestHeader("X-User") String user,
+                @RequestHeader(value = "X-User", required = false) String user ,
                 @RequestHeader(value = "X-Role", required = false) String role){
             System.out.println("role.." + role);
             log.info("role  {}     : ", role);
@@ -30,30 +30,58 @@ public class OrderController {
 
         }
 
-        @PostMapping
-        public OrderResponse placeOrder (
-                @RequestHeader("X-User") String user,
-                @RequestBody OrderRequest request){
+    @PostMapping
+    public OrderResponse placeOrder(
+            @RequestHeader("X-User") String user,
+            @RequestBody OrderRequest request) {
 
-            Product product = service.getProductById(request.getProductId());
+        Product product = service.getProductById(request.getProductId());
 
-            OrderResponse response = new OrderResponse();
-            response.setUser(user);
-            response.setProduct(product);
+        OrderResponse response = new OrderResponse();
 
-            // 🔥 Handle fallback case
-            if (product == null || product.getQuantity() == 0) {
-                response.setMessage("Product service unavailable");
-                return response;
-            }
+        response.setUser(user);
+        response.setProduct(product);
 
-            // 🔥 Business logic
-            if (product.getQuantity() < request.getQuantity()) {
-                response.setMessage("Insufficient stock");
-                return response;
-            }
+        // Product service down
+        if (product == null || product.getQuantity() == 0) {
 
-            response.setMessage("Order placed successfully");
+            service.saveOrder(
+                    user,
+                    product,
+                    request.getQuantity(),
+                    "FAILED"
+            );
+
+            response.setMessage("Product service unavailable");
+
             return response;
         }
+
+        // Insufficient stock
+        if (product.getQuantity() < request.getQuantity()) {
+
+            service.saveOrder(
+                    user,
+                    product,
+                    request.getQuantity(),
+                    "INSUFFICIENT_STOCK"
+            );
+
+            response.setMessage("Insufficient stock");
+
+            return response;
+        }
+
+        // Success order
+        service.saveOrder(
+                user,
+                product,
+                request.getQuantity(),
+                "SUCCESS"
+        );
+
+        response.setMessage("Order placed successfully");
+
+        return response;
+    }
     }

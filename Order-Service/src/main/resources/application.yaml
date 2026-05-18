@@ -5,10 +5,22 @@ spring:
   application:
     name: ORDER-SERVICE
 
+  datasource:
+    url: jdbc:postgresql://localhost:5432/order_db
+    username: postgres
+    password: 123456
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
 eureka:
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka/
+
 resilience4j:
   circuitbreaker:
     instances:
@@ -22,7 +34,6 @@ resilience4j:
           - feign.FeignException
           - java.net.ConnectException
 
-
 management:
   endpoints:
     web:
@@ -35,8 +46,7 @@ management:
 
   health:
     circuitbreakers:
-      enabled: true   
-
+      enabled: true
 
   tracing:
     sampling:
@@ -49,5 +59,6 @@ management:
 springdoc:
   api-docs:
     path: /v3/api-docs
+
   swagger-ui:
     path: /swagger-ui.html
