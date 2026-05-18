@@ -1,5 +1,6 @@
 package com.saraswathi.controller;
 
+import com.saraswathi.dto.OrderDto;
 import com.saraswathi.dto.OrderRequest;
 import com.saraswathi.dto.OrderResponse;
 import com.saraswathi.dto.Product;
@@ -7,7 +8,11 @@ import com.saraswathi.service.OrderService;
 import com.saraswathi.service.ProductClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/orders")
@@ -21,12 +26,13 @@ public class OrderController {
         this.service = service;
     }
         @GetMapping("/all")
-        public String getOrders (
+        public ResponseEntity<List<OrderDto>> getOrders (
                 @RequestHeader(value = "X-User", required = false) String user ,
                 @RequestHeader(value = "X-Role", required = false) String role){
             System.out.println("role.." + role);
             log.info("role  {}     : ", role);
-            return "Orders for user: " + user + " | Role: " + role;
+          List<OrderDto> allOrders=service.getAllOrders();
+            return new ResponseEntity<>(allOrders, HttpStatus.OK);
 
         }
 

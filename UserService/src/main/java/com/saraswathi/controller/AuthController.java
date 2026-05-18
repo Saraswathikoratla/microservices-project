@@ -39,7 +39,8 @@ public class AuthController {
                             user.getPassword()
                     )
             );
-
+log.info("username {}",user.getUsername());
+log.info("password {}",user.getPassword());
             log.info("Authentication successful");
 
             String role = authentication.getAuthorities().iterator().next().getAuthority();

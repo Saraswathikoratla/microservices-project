@@ -1,11 +1,15 @@
 package com.saraswathi.service;
 
+import com.saraswathi.dto.OrderDto;
 import com.saraswathi.dto.Product;
 import com.saraswathi.entity.OrderEntity;
 import com.saraswathi.repository.OrderRepository;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class OrderService {
@@ -53,5 +57,23 @@ public class OrderService {
         product.setPrice(0);
 
         return product;
+    }
+
+    public List<OrderDto>getAllOrders(){
+        List<OrderEntity>orders=orderRepository.findAll();
+        List<OrderDto>dto=new ArrayList<>();
+        for(OrderEntity entity:orders){
+            OrderDto order=OrderDto.builder()
+                    .productId(entity.getProductId())
+                    .productName(entity.getProductName())
+                    .price(entity.getPrice())
+                    .quantity(entity.getQuantity())
+                    .status(entity.getStatus())
+                    .userName(entity.getUserName())
+                    .build();
+            dto.add(order);
+
+        }
+        return dto;
     }
 }
